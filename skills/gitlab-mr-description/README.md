@@ -1,6 +1,6 @@
 # gitlab-mr-description
 
-Version: `1.0.0`
+Version: `2.0.0`
 
 Writes a paste-ready GitLab MR title and description in 繁體中文 from the
 repository's `.gitlab/merge_request_templates/*.md`. Use when asked to write or

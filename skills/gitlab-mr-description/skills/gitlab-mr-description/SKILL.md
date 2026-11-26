@@ -1,12 +1,12 @@
 ---
 name: gitlab-mr-description
-version: 1.0.0
+version: 2.0.0
 description: Write a paste-ready GitLab MR title and description in 繁體中文 from the repository template. Use when asked to write or open an MR (寫 MR、開 MR), including stacked MRs.
 ---
 
 # GitLab MR description
 
-Produce one paste-ready Markdown file per MR. The reader is a reviewer who did not build the change and opens a large diff cold. Give them three things the diff cannot: the runtime **flow**, the **impact** on existing behavior, and the author's **decisions**. Every sentence is **evidence**-backed fact; the reviewer forms the judgment.
+Produce one paste-ready Markdown file per MR. The reader is the project owner. The owner maintains the whole app and knows its stack and conventions, but did not build this module, and opens a large diff cold. Give them three things the diff cannot: the runtime **flow**, the **impact** on existing behavior, and the author's **decisions**. Every sentence is backed by **evidence**. When the code proves a conclusion, state it, for example 「既有 4 個呼叫端的行為不變」. Write so that the owner understands it on the first read.
 
 ## Workflow
 
@@ -18,9 +18,9 @@ Produce one paste-ready Markdown file per MR. The reader is a reviewer who did n
 
 4. **Collect template and evidence.** Read `.gitlab/merge_request_templates/*.md`. Collect what actually ran in this session (analyze, tests, manual checks, doc checks). Grep the identifiers in changed docs against the head code; collect each doc or comment that disagrees. Done when each checklist item maps to evidence or to a reason it stays unchecked.
 
-5. **Draft.** Write `MR-<序號或主題>.md` in the scratchpad with the layout below. Follow the **Sentence rules** section below. Do not delegate them to another skill. Done when every flow step, impact line and decision matches the evidence.
+5. **Draft.** Write `MR-<序號或主題>.md` in the scratchpad with the layout below. Follow the **Writing rules** section below. Do not delegate them to another skill. Done when every flow step, impact line and decision matches the evidence.
 
-6. **Reread as the reviewer.** Read the draft top to bottom as a stranger on GitLab. Check: the first 2 lines say both what and why; every count matches the items shown; each fact appears in one form only (picture, table or step); the summary and impact fit the first screen. Then run the three passes in **Sentence rules → Final passes**. Fix what fails. Done when all checks hold.
+6. **Reread as the reviewer.** Read the draft top to bottom as a stranger on GitLab. Check: the first 2 lines say both what and why; every count matches the items shown; each fact appears in one form only (picture, table or step); the summary and impact fit the first screen. Then do the **Reader test** in **Writing rules**. Fix what fails. Done when all checks hold.
 
 7. **Validate and report.** For Mermaid, run `npx -y @probelabs/maid@0.0.29 <file>.md`; if it cannot run, say so. Report the absolute file path, the title in a code block, the create-MR URL with target branch when known, the reason for each unchecked box, and any doc conflict the author can fix before merging. Done when the file is ready to paste.
 
@@ -34,16 +34,16 @@ First line, the title:
 
 Write the title in product words a PM understands: a place and a result, free of API fields, enum values and class names. Add `[n/N]` after the issue number in a stacked series.
 
-Keep the template's headings, checklist and emoji. Inside 📌 變更摘要, in this order:
+Keep the template's headings, checklist and emoji. Inside 📌 變更摘要, use the sections below in this order. Write only the sections this MR needs: a small MR can have only 摘要, 影響範圍 and 驗證. Say each fact once. If a picture, table or code block already shows a fact, do not repeat it in prose.
 
-1. **摘要**: 1–2 lines. What changed and why, with one concrete fact (a count, a place, a scenario). A source ticket is not a why; state the problem it solves.
-2. **影響範圍**: up to 3 lines, directly under 摘要. Each line is a fact: which existing page, shared function or provider behaves differently now, and which callers reach it, for example 「`buildNavigateUrl` 改為先編碼網址。側欄、常用功能、儲值中心都走這個函式。」 State the change and the callers; the reviewer judges the consequence. Omit the section when no existing behavior changed.
+1. **摘要**: 1–2 lines. Start with the problem or the behavior that changes for the reader, then what this MR does about it. Include one concrete fact (a count, a place, a scenario). A source ticket is not a why; state the problem it solves. Keep file counts, commit counts and git details out of 摘要 and 影響範圍. Write only what is known here. A reason that no source shows goes to 已知未處理.
+2. **影響範圍**: up to 3 lines, directly under 摘要. Each line says which existing page, shared function or provider behaves differently now, which callers reach it, and what changes for them. When the code shows that a caller's behavior stays the same, say so, for example 「`buildNavigateUrl` 改為先編碼整個網址。側欄、常用功能、儲值中心傳的是原始網址，解碼後的連結和原本相同。」 Before you write that something stays the same or now behaves differently, read its code in the target branch and confirm its old behavior. Check each item of a group on its own. If one item did not change, name it and do not include it in the group's conclusion. Omit the section when no existing behavior changed.
 3. **圖表**: pictures where structure or time is hard to follow in prose: component data flow, timeline, before/after, small table. One idea per picture, as many pictures as help. Prose and picture complement each other: a linear chain that the flow list already states stays as prose. Label each numbering scheme. In a timeline, name the starting event of each time, including alternate paths.
-4. **流程**: numbered steps in runtime order, matching the diagrams. Each step starts with what happens and ends with its symbol, for example 「點擊活動按鈕後，程式決定用哪種方式開啟活動頁（`CampaignLauncher`）」。 Use as many steps as the flow needs. Tie each important branch to its observable result, and tell apart an internal failure result, a log and a user-visible message.
-5. **設計決策**: up to 5 choices a reviewer would question, each as 「選 X：理由」, adding the rejected alternative when the source names one. Cite only sources the reader can open.
+4. **流程**: write it only when the path from entry to result is not clear from 摘要 and the pictures. Numbered steps in runtime order, matching the diagrams. Each step says what happens and ends with its symbol, for example 「點擊活動按鈕後，程式決定用哪種方式開啟活動頁（`CampaignLauncher`）」。 Keep the steps a reviewer needs to follow the change, usually 3–6. Tie each important branch to its observable result, and tell apart an internal failure result, a log and a user-visible message.
+5. **設計決策**: up to 5 choices a reviewer would question. For each, say what was chosen and why in a normal sentence, and name the rejected alternative when the source names one. Cite only sources the reader can open.
 6. **其他變更**: small changes outside the main theme.
-7. When applicable: **已知未處理** for limitations, open questions and documents that still disagree with the code at merge time; **閱讀提示** for diff tools or commits to skip (by title); **合併順序** for stacked MRs.
-8. **驗證**: one line naming what ran, when something ran. For an unchecked box that could mean "not run" or "failed", state which.
+7. When applicable: **已知未處理** for limitations, open questions, unknown reasons and documents that still disagree with the code at merge time. Write each unknown as a plain statement of fact, for example 「`legacy_mode` 參數的用途：程式與文件都沒有記錄。」 Do not address the author or the reviewer. **閱讀提示** for diff tools or commits to skip (by title). **合併順序** for stacked MRs.
+8. **驗證**: one line naming what ran, when something ran. After an unchecked box, write its real state, for example 「（尚未執行）」 or 「（不適用：沒有升級依賴）」. Do not deny things no one said, such as 「不是失敗」.
 
 GitLab width (~900px column): prose lines ≤100 display columns (CJK = 2), tables ≤3 columns, Mermaid LR ≤5 nodes or TD ≤10, labels ≤30 columns, ASCII lines ≤72 columns. Use ASCII ids for Mermaid nodes and subgraphs, and keep quotes out of edge labels. Keep content visible; `<details>` holds at most one long reference-only list.
 
@@ -53,26 +53,16 @@ Tick a checklist box only with evidence. End with the template's 🔗 Issue sect
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 ```
 
-## Sentence rules
+## Writing rules
 
-The reader did not build the change and does not know the team's words. These rules apply to every body line: summary, impact, flow, decisions, other changes, known gaps, verification and checklist notes. Code blocks, tables and headings are exempt.
+These rules apply to every body line: summary, impact, flow, decisions, other changes, known gaps, verification and checklist notes. Code blocks, tables and headings are exempt.
 
-**Define every term at its first use.** A term is any word a new teammate from another team would not know:
+**Know the reader.** The reader is the project owner. The owner knows the project's stack (its language, framework, state management, and build and test tools), the app's architecture, its shared code and the repository conventions. The owner did not build this module and does not know its internal names. Explain, once and in a short clause, every word that belongs to this module or this change: module and class roles (what this controller, session or host does here), feature and campaign names, team words for behavior (內開、外開、貼邊), and acronyms and external systems that only this module uses. Do not explain the stack's general words, for example widget and provider in a Flutter app, component and hook in a web app, or analyzer and fixture in a lint package. Explain what a specific class or module does in this change instead.
 
-- product and feature names (a nickname for a button, a page, an event or a campaign)
-- team words for behavior, such as 內開、外開、貼邊、重試
-- acronyms and external system names (an account system, an ID scheme, a vendor service)
-- framework and architecture words written in English or as loan words, such as provider, notifier, adapter, frame, cache, head
-- any word the author coined in code or docs for an internal concept, such as a layout area or a state name
+**Prefer plain words to new words.** Do not invent a name or a metaphor for an internal concept, such as 舞台, 宿主 or 比對成員. Use the identifier from the code, or say what the thing does in ordinary words. Explain a word only once, at its first use, in a short clause or in parentheses of about 20 characters or less. Never put two parentheses next to each other. Put a longer explanation in its own sentence. After the first use, keep the same word for the same concept, and use the same language for it: do not mix 金絲雀 and canary, or crash and 丟例外.
 
-Give the definition inline, in plain words, in parentheses or as a short clause right after the term, for example 「快捷列（首頁頂端的一排功能按鈕）」、「外開（用手機的系統瀏覽器開啟）」、「懶載入（捲到該區塊時才抓資料）」. Say what the thing is or does from the user's or reviewer's side. Use only facts from the code, docs or issue. If the meaning is not visible, write 「（意義未在程式或文件中說明）」 and do not guess. After the first use, keep the same word for the same concept. Define the term in the summary when it first appears there, even if the title already uses it. A code identifier in backticks needs no definition when the same sentence says in plain words what it does. When an API name differs from what the user sees on screen, give both.
+**Write natural Taiwan Mandarin.** Write the way a Taiwan engineer explains the change to a colleague in person. Keep sentences short, but let them flow. A sentence can join a cause and its effect, or two closely related facts. Split a sentence when the reader must hold too much to follow it. Use Taiwan terms, and avoid Mainland or translated phrasing. Write whole Chinese sentences with English only inside code identifiers and established names. Keep each pronoun next to its subject. Never write `；` or `;` in a body line.
 
-**No semicolons.** Never write `；` or `;` in a body line. Where you want a semicolon, end the sentence with `。` and start a new one, or split the content into list items.
+**Make every count add up.** When you give a total, the reader must be able to find its parts in the text, for example 「新增 4 個測試：A、B、C、D」. Check each count against the items you list.
 
-**One fact per sentence.** Each sentence carries one fact or one action. Split a sentence when it joins two independent facts with `，並`、`，同時`、`，也`、`，再` or a colon. These may stay in one sentence: a cause and its effect, a before-and-after, a 「選 X：理由」 decision, a list of same-kind items. Write whole Chinese sentences with English only inside code identifiers. Keep each pronoun next to its subject. Describe outcomes concretely, including how similar destinations differ.
-
-**Final passes.** Before you report, reread the draft three times, each time for one thing:
-
-1. List every term from the categories above in order of first appearance. Check that each has its plain-words definition at that first appearance. Add the missing ones.
-2. Search the body for `；` and `;`. Rewrite each hit as two sentences or two list items.
-3. Read each sentence and count its independent facts. Split every sentence with two or more.
+**Reader test.** Before you report, read the draft once as the project owner who opens it on GitLab. Mark each place where this reader would stop: a word they do not know, a word you invented, a count that does not add up, a fact said twice, or a sentence they must read again. Rewrite each marked place, then read the changed lines again.
