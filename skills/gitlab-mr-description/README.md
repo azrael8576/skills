@@ -1,6 +1,6 @@
 # gitlab-mr-description
 
-Version: `2.0.0`
+Version: `2.1.0`
 
 Writes a paste-ready GitLab MR title and description in 繁體中文 from the
 repository's `.gitlab/merge_request_templates/*.md`. Use when asked to write or
@@ -15,7 +15,7 @@ statement is backed by evidence from the code, commits, or session.
 One Markdown file per MR (`MR-<序號或主題>.md`) in the scratchpad, containing:
 
 - Title line in product words (`#<issue> <區域>：<結果>`)
-- 摘要, 影響範圍, 圖表 (Mermaid), 流程, 設計決策, 其他變更, 驗證
+- 摘要, 影響範圍, 變更示意 (diff、檔案樹、Mermaid、表格), 設計決策, 其他變更, 驗證
 - The template's checklist, ticked only with evidence, and the 🔗 Issue section
 
 Mermaid is validated with `npx -y @probelabs/maid@0.0.29 <file>.md`.
