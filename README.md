@@ -19,4 +19,4 @@ Install steps, workflows and error contracts live in each skill's README.
 
 ## License
 
-[MIT](./LICENSE)
+[Apache License 2.0](./LICENSE)
