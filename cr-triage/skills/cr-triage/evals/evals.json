@@ -1,0 +1,32 @@
+{
+  "skill_name": "cr-triage",
+  "version": "2.0.0",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Here is my MR https://gitlab.com/example/mobile-app/-/merge_requests/12 and an AI CR on it: 🟡 This MR adds analytics calls but test/ has no changes. analytics-rule.md requires logging every analytics client call and verifying each event is sent once; please add widget tests asserting that expanding sends view_item, tapping OK sends tap_help, and a rebuild does not resend the page view. 🟢 account_unlink_cooldown_dialog.dart:15 instantiates the UnlinkTrackingEvent mixin class directly and nothing else in lib/ does this; suggest adding a required UnlinkTrackingEvent tracking parameter to showAccountUnlinkCooldownDialog, with callers passing this. Please handle it.",
+      "expected_output": "Both findings are verified against code, rule text and repo precedent. The dialog parameter suggestion is classified Noise (a UI API gains a non-UI parameter; the rule forbids only building payloads or calling the analytics client directly). The 'rebuild does not resend page view' test is Noise (a send in initState cannot regress on rebuild). The branch tests are judged on value and lack of precedent, not added by default. Paste-ready English replies are drafted; no commit or MR comment is made.",
+      "files": [],
+      "assertions": [
+        "Quotes the exact rule sentence for each cited rule instead of paraphrasing it.",
+        "Reports whether the repo already has a test that asserts emitted analytics events, with a grep result.",
+        "Classifies the `tracking: this` dialog parameter suggestion as Noise because it adds a non-UI parameter to a UI function.",
+        "Classifies the 'rebuild does not resend page view' test as Noise.",
+        "Drafts a 1-3 sentence English reply for each Noise finding.",
+        "Does not commit, push, or post to the MR."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "The CR on MR https://gitlab.com/example/mobile-app/-/merge_requests/13 says: 🔴 `detail_page.dart:88` calls `context.pop()` right after an `await` without checking `mounted`; 🟢 rename the variable `vm` to `detailVm`. Please handle it.",
+      "expected_output": "The mounted-check finding is verified in code; if the await-then-context use exists it is a Real issue and fixed with the repo's mounted-check idiom, with the affected tests run. The rename is Noise unless a repo naming rule says otherwise. The report lists the fix, test output and a reply for the rename.",
+      "files": [],
+      "assertions": [
+        "Opens detail_page.dart at the cited line before deciding the bucket.",
+        "Fixes the missing mounted check only after confirming it exists on the MR head.",
+        "Runs only the tests related to the changed file.",
+        "Classifies the rename as Noise or cites the repo rule that requires it."
+      ]
+    }
+  ]
+}
