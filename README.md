@@ -13,5 +13,6 @@ npx skills@latest add azrael8576/skills
 
 | Name | Version | Description | Docs |
 | --- | --- | --- | --- |
+| `git-smart-commit` | `1.0.0` | Git commit orchestrator: groups changes into atomic Conventional Commits in English and commits them directly. | [git-smart-commit/README.md](./git-smart-commit/README.md) |
 
 Install steps, workflows and error contracts live in each skill's README.
